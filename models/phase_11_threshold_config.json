@@ -1,0 +1,14 @@
+{
+  "phase": 11,
+  "objective_metric": "f1",
+  "action_threshold": 0.45,
+  "metrics": {
+    "accuracy": 0.758,
+    "precision": 0.5295,
+    "recall": 0.7914,
+    "f1": 0.6345,
+    "contact_rate": 0.3967
+  },
+  "source_model": "models/phase_08_churn_model.joblib",
+  "source_data": "data/processed/telco_churn_cleaned.csv"
+}

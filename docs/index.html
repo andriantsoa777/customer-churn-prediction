@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Customer Churn Prediction — Qui va partir ?</title>
+<meta name="description" content="Prédire le départ des clients d'un opérateur télécom : données, modèle Random Forest, simulateur en direct et liste des clients à contacter.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="hero">
+  <nav class="top">
+    <span class="brand"><span class="dot"></span> Churn Prediction</span>
+    <div class="links">
+      <a href="#simulateur">Simulateur</a><a href="#donnees">Données</a><a href="#modele">Modèle</a><a href="#clients">Clients</a>
+      <a class="gh" href="https://github.com/andriantsoa777/customer-churn-prediction">Code ↗</a>
+    </div>
+  </nav>
+  <div class="hero-in">
+    <p class="kicker">Projet machine learning · télécom</p>
+    <h1>Qui va partir&nbsp;?<br><span>Prédire le départ des clients avant qu'il arrive.</span></h1>
+    <p class="lead">Un opérateur perd un client sur quatre. Ce projet apprend, à partir de 7&nbsp;043 clients, à reconnaître ceux qui risquent de résilier — pour que l'équipe les appelle <em>avant</em>.</p>
+    <div class="kpis">
+      <div class="kpi"><b>7 043</b><span>clients étudiés</span></div>
+      <div class="kpi"><b>26,5 %</b><span>sont partis (churn)</span></div>
+      <div class="kpi"><b>0,842</b><span>AUC du modèle</span></div>
+      <div class="kpi"><b>79 %</b><span>des départs détectés</span></div>
+    </div>
+    <a class="cta" href="#simulateur">Essayer le modèle →</a>
+  </div>
+</header>
+
+<main>
+<section class="steps">
+  <h2>Le projet en 4 étapes</h2>
+  <ol>
+    <li><i>1</i><b>Données</b><span>Fichier Telco (Kaggle) : profil, services, contrat, facture, et la réponse « parti / resté ».</span></li>
+    <li><i>2</i><b>Nettoyage</b><span><code>TotalCharges</code> converti en nombre, 11 valeurs vides = clients tout neufs → 0.</span></li>
+    <li><i>3</i><b>Modèle</b><span>Régression logistique vs Random Forest. Le Random Forest gagne (AUC 0,842).</span></li>
+    <li><i>4</i><b>Action</b><span>Seuil réglé à 0,45 pour rater moins de départs → liste des clients à appeler.</span></li>
+  </ol>
+</section>
+
+<section id="simulateur" class="card sim">
+  <div class="sec-head">
+    <h2>Simulateur : ce client va-t-il partir&nbsp;?</h2>
+    <p>Change le profil : le vrai modèle (300 arbres) calcule le risque <b>directement dans ton navigateur</b>.</p>
+  </div>
+  <div class="presets">
+    <button data-preset="fragile">Client fragile</button>
+    <button data-preset="moyen">Client moyen</button>
+    <button data-preset="fidele">Client fidèle</button>
+  </div>
+  <div class="sim-grid">
+    <form id="form" onsubmit="return false">
+      <label>Type de contrat
+        <select name="Contract"><option value="Month-to-month">Mensuel (sans engagement)</option><option value="One year">1 an</option><option value="Two year">2 ans</option></select></label>
+      <label>Ancienneté : <output id="o_tenure"></output>
+        <input type="range" name="tenure" min="0" max="72" step="1"></label>
+      <label>Facture mensuelle : <output id="o_mc"></output>
+        <input type="range" name="MonthlyCharges" min="18" max="120" step="0.5"></label>
+      <label>Internet
+        <select name="InternetService"><option value="Fiber optic">Fibre</option><option value="DSL">ADSL</option><option value="No">Pas d'internet</option></select></label>
+      <label>Support technique
+        <select name="TechSupport" class="inet"><option value="No">Non</option><option value="Yes">Oui</option></select></label>
+      <label>Sécurité en ligne
+        <select name="OnlineSecurity" class="inet"><option value="No">Non</option><option value="Yes">Oui</option></select></label>
+      <label>Paiement
+        <select name="PaymentMethod"><option value="Electronic check">Chèque électronique</option><option value="Mailed check">Chèque postal</option><option value="Bank transfer (automatic)">Virement automatique</option><option value="Credit card (automatic)">Carte bancaire automatique</option></select></label>
+      <label>Facture dématérialisée
+        <select name="PaperlessBilling"><option value="Yes">Oui</option><option value="No">Non</option></select></label>
+      <details>
+        <summary>Plus de détails sur le client</summary>
+        <div class="more">
+          <label>Genre<select name="gender"><option value="Female">Femme</option><option value="Male">Homme</option></select></label>
+          <label>Senior (65+)<select name="SeniorCitizen"><option value="0">Non</option><option value="1">Oui</option></select></label>
+          <label>En couple<select name="Partner"><option value="No">Non</option><option value="Yes">Oui</option></select></label>
+          <label>Personnes à charge<select name="Dependents"><option value="No">Non</option><option value="Yes">Oui</option></select></label>
+          <label>Téléphone<select name="PhoneService"><option value="Yes">Oui</option><option value="No">Non</option></select></label>
+          <label>Plusieurs lignes<select name="MultipleLines" class="phone"><option value="No">Non</option><option value="Yes">Oui</option></select></label>
+          <label>Sauvegarde en ligne<select name="OnlineBackup" class="inet"><option value="No">Non</option><option value="Yes">Oui</option></select></label>
+          <label>Protection appareil<select name="DeviceProtection" class="inet"><option value="No">Non</option><option value="Yes">Oui</option></select></label>
+          <label>TV en streaming<select name="StreamingTV" class="inet"><option value="No">Non</option><option value="Yes">Oui</option></select></label>
+          <label>Films en streaming<select name="StreamingMovies" class="inet"><option value="No">Non</option><option value="Yes">Oui</option></select></label>
+        </div>
+      </details>
+    </form>
+    <div class="result">
+      <div class="gauge-wrap">
+        <svg viewBox="0 0 200 120" class="gauge" aria-hidden="true">
+          <path d="M20 100 A80 80 0 0 1 180 100" class="g-bg"/>
+          <path id="g-arc" d="M20 100 A80 80 0 0 1 180 100" class="g-fg"/>
+        </svg>
+        <div class="g-val"><b id="prob">…</b><span>risque de départ</span></div>
+      </div>
+      <div id="level" class="level">Chargement du modèle…</div>
+      <p id="action" class="action"></p>
+      <h3>Qu'est-ce qui ferait baisser le risque&nbsp;?</h3>
+      <ul id="levers" class="levers"></ul>
+      <p class="note">Total facturé estimé = ancienneté × facture mensuelle. Seuils : moyen ≥ 30 %, élevé ≥ 45 %, critique ≥ 80 %.</p>
+    </div>
+  </div>
+</section>
+
+<section id="donnees">
+  <div class="sec-head">
+    <h2>Ce que disent les données</h2>
+    <p>Taux de départ par groupe de clients. La ligne pointillée = moyenne (26,5 %).</p>
+  </div>
+  <div class="grid2">
+    <div class="card"><h3>Contrat</h3><div id="c_contract"></div><p class="insight">Sans engagement, 43 % partent. Avec 2 ans, à peine 3 %.</p></div>
+    <div class="card"><h3>Ancienneté</h3><div id="c_tenure"></div><p class="insight">La première année est la plus risquée : près d'un client sur deux part.</p></div>
+    <div class="card"><h3>Moyen de paiement</h3><div id="c_pay"></div><p class="insight">Le chèque électronique est le signal le plus fort : 45 % de départs.</p></div>
+    <div class="card"><h3>Internet</h3><div id="c_inet"></div><p class="insight">Les clients fibre partent plus : prix élevé, concurrence forte.</p></div>
+  </div>
+</section>
+
+<section id="modele">
+  <div class="sec-head">
+    <h2>Le modèle</h2>
+    <p>Deux modèles comparés sur 1&nbsp;409 clients jamais vus pendant l'entraînement.</p>
+  </div>
+  <div class="grid2">
+    <div class="card">
+      <h3>Comparaison</h3>
+      <table class="cmp">
+        <thead><tr><th></th><th>Random Forest ✓</th><th>Régression logistique</th></tr></thead>
+        <tbody>
+          <tr><td>AUC <small>(séparer partants / restants)</small></td><td><b>0,842</b></td><td>0,842</td></tr>
+          <tr><td>F1 <small>(équilibre)</small></td><td><b>0,630</b></td><td>0,614</td></tr>
+          <tr><td>Rappel <small>(départs détectés)</small></td><td>0,733</td><td>0,783</td></tr>
+          <tr><td>Précision <small>(alertes justes)</small></td><td><b>0,552</b></td><td>0,504</td></tr>
+          <tr><td>Exactitude</td><td><b>0,772</b></td><td>0,738</td></tr>
+        </tbody>
+      </table>
+      <p class="insight">Random Forest retenu : meilleur AUC et meilleur F1. Les deux utilisent <code>class_weight="balanced"</code> car il y a 3 fois plus de clients restants que partants.</p>
+    </div>
+    <div class="card">
+      <h3>Ce qui compte le plus pour le modèle</h3>
+      <div id="c_imp"></div>
+    </div>
+  </div>
+  <div class="card thr">
+    <h3>Régler le seuil : combien de clients appeler&nbsp;?</h3>
+    <p>Au-dessus du seuil, le client est appelé. Plus le seuil est bas, plus on attrape de départs… mais plus on appelle de gens pour rien.</p>
+    <div class="thr-row">
+      <input type="range" id="thr" min="0" max="16" step="1">
+      <b id="thr_v"></b>
+    </div>
+    <div class="thr-kpis">
+      <div><b id="t_contact"></b><span>clients appelés (sur 1 409)</span></div>
+      <div><b id="t_tp"></b><span>départs évités possibles</span></div>
+      <div><b id="t_fn"></b><span>départs ratés</span></div>
+      <div><b id="t_prec"></b><span>des appels sont justifiés</span></div>
+    </div>
+    <p class="insight">Choix retenu : <b>0,45</b> (meilleur F1) → 79 % des départs détectés en appelant 40 % des clients.</p>
+  </div>
+</section>
+
+<section id="clients" class="card">
+  <div class="sec-head">
+    <h2>Clients à contacter en priorité</h2>
+    <p>Les 7&nbsp;043 clients ont été scorés : <b id="n_contact"></b> sont au-dessus du seuil. Voici les plus à risque.</p>
+  </div>
+  <div class="segbar" id="segbar"></div>
+  <div class="table-wrap"><table class="list" id="toplist"></table></div>
+</section>
+
+<section class="stack">
+  <h2>Sous le capot</h2>
+  <div class="chips"><span>Python</span><span>pandas</span><span>scikit-learn</span><span>Random Forest</span><span>SHAP</span><span>Streamlit</span><span>FastAPI</span><span>Docker</span></div>
+  <p>Le projet complet (notebooks, API <code>POST /predict</code>, tableau de bord Streamlit, rapports) est sur <a href="https://github.com/andriantsoa777/customer-churn-prediction">GitHub</a>. Cette page fait tourner le même modèle exporté en JSON (écart avec scikit-learn &lt; 0,00001).</p>
+</section>
+</main>
+<footer>Nirina Andriantsoa · Customer Churn Prediction · données Telco Customer Churn (IBM / Kaggle)</footer>
+<script src="model.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

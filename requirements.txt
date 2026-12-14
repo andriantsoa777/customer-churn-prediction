@@ -1,0 +1,9 @@
+kagglehub
+streamlit
+pandas
+scikit-learn
+joblib
+fastapi
+uvicorn
+shap
+matplotlib
